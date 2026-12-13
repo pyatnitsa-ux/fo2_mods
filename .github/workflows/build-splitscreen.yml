@@ -1,0 +1,35 @@
+name: Build FlatOut 2 Split Screen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Prepare Rust
+        run: rustup default stable
+
+      - name: Build mods
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlatOut2-SplitScreen
+          if-no-files-found: error
+          path: |
+            dist/fo2_zpatch_reimpl.asi
+            dist/fo2_zpatch_reimpl.ini
+            dist/fo2_splitscreen.bfs
+            dist/fo2_splitscreen_filesystem
+            dist/winmm.dll
